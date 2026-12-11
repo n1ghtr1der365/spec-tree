@@ -1,0 +1,1172 @@
+{
+  "prompt": "Explain how binary search works in two short sentences, then write a clean Python function `binary_search(arr, x)`:\n\nBinary search works by",
+  "eager_total_ms": 5063.56,
+  "adaptive_total_ms": 1731.75,
+  "eager_tps": 27.65,
+  "adaptive_tps": 80.84,
+  "adaptive_switches": 13,
+  "portfolio": {
+    "deep": {
+      "parents": [
+        -1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        3,
+        4,
+        4,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        9,
+        9,
+        10,
+        11,
+        12,
+        16,
+        22
+      ],
+      "depths": [
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6
+      ],
+      "ranks": [
+        -1,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": 24,
+      "max_depth": 6
+    },
+    "balanced": {
+      "parents": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        5,
+        5,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        11,
+        12,
+        14,
+        16
+      ],
+      "depths": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "ranks": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        0,
+        1,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "size": 24,
+      "max_depth": 4
+    },
+    "wide": {
+      "parents": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        7,
+        9,
+        9,
+        10,
+        11
+      ],
+      "depths": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "ranks": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "size": 24,
+      "max_depth": 3
+    }
+  },
+  "eager_stream": [
+    {
+      "t_ms": 40.97,
+      "text": " comparing"
+    },
+    {
+      "t_ms": 74.48,
+      "text": " the"
+    },
+    {
+      "t_ms": 99.82,
+      "text": " middle"
+    },
+    {
+      "t_ms": 127.09,
+      "text": " element"
+    },
+    {
+      "t_ms": 156.51,
+      "text": " of"
+    },
+    {
+      "t_ms": 184.68,
+      "text": " the"
+    },
+    {
+      "t_ms": 215.24,
+      "text": " array"
+    },
+    {
+      "t_ms": 246.61,
+      "text": " to"
+    },
+    {
+      "t_ms": 286.3,
+      "text": " the"
+    },
+    {
+      "t_ms": 319.13,
+      "text": " target"
+    },
+    {
+      "t_ms": 350.06,
+      "text": " value"
+    },
+    {
+      "t_ms": 383.12,
+      "text": "."
+    },
+    {
+      "t_ms": 415.16,
+      "text": " If"
+    },
+    {
+      "t_ms": 443.11,
+      "text": " the"
+    },
+    {
+      "t_ms": 489.79,
+      "text": " middle"
+    },
+    {
+      "t_ms": 518.84,
+      "text": " element"
+    },
+    {
+      "t_ms": 548.99,
+      "text": " is"
+    },
+    {
+      "t_ms": 582.24,
+      "text": " equal"
+    },
+    {
+      "t_ms": 614.93,
+      "text": " to"
+    },
+    {
+      "t_ms": 647.39,
+      "text": " the"
+    },
+    {
+      "t_ms": 707.86,
+      "text": " target"
+    },
+    {
+      "t_ms": 737.42,
+      "text": " value"
+    },
+    {
+      "t_ms": 768.27,
+      "text": ","
+    },
+    {
+      "t_ms": 800.33,
+      "text": " the"
+    },
+    {
+      "t_ms": 834.27,
+      "text": " search"
+    },
+    {
+      "t_ms": 866.64,
+      "text": " is"
+    },
+    {
+      "t_ms": 920.11,
+      "text": " complete"
+    },
+    {
+      "t_ms": 955.7,
+      "text": "."
+    },
+    {
+      "t_ms": 988.06,
+      "text": " If"
+    },
+    {
+      "t_ms": 1020.03,
+      "text": " the"
+    },
+    {
+      "t_ms": 1052.41,
+      "text": " middle"
+    },
+    {
+      "t_ms": 1086.76,
+      "text": " element"
+    },
+    {
+      "t_ms": 1120.05,
+      "text": " is"
+    },
+    {
+      "t_ms": 1153.24,
+      "text": " greater"
+    },
+    {
+      "t_ms": 1188.74,
+      "text": " than"
+    },
+    {
+      "t_ms": 1222.22,
+      "text": " the"
+    },
+    {
+      "t_ms": 1261.68,
+      "text": " target"
+    },
+    {
+      "t_ms": 1297.91,
+      "text": " value"
+    },
+    {
+      "t_ms": 1330.34,
+      "text": ","
+    },
+    {
+      "t_ms": 1358.86,
+      "text": " the"
+    },
+    {
+      "t_ms": 1397.69,
+      "text": " search"
+    },
+    {
+      "t_ms": 1428.79,
+      "text": " continues"
+    },
+    {
+      "t_ms": 1457.79,
+      "text": " in"
+    },
+    {
+      "t_ms": 1489.53,
+      "text": " the"
+    },
+    {
+      "t_ms": 1522.57,
+      "text": " lower"
+    },
+    {
+      "t_ms": 1555.77,
+      "text": " half"
+    },
+    {
+      "t_ms": 1588.99,
+      "text": " of"
+    },
+    {
+      "t_ms": 1621.21,
+      "text": " the"
+    },
+    {
+      "t_ms": 1654.02,
+      "text": " array"
+    },
+    {
+      "t_ms": 1684.2,
+      "text": "."
+    },
+    {
+      "t_ms": 1714.57,
+      "text": " If"
+    },
+    {
+      "t_ms": 1746.7,
+      "text": " the"
+    },
+    {
+      "t_ms": 1780.02,
+      "text": " middle"
+    },
+    {
+      "t_ms": 1810.09,
+      "text": " element"
+    },
+    {
+      "t_ms": 1841.2,
+      "text": " is"
+    },
+    {
+      "t_ms": 1873.72,
+      "text": " less"
+    },
+    {
+      "t_ms": 1905.88,
+      "text": " than"
+    },
+    {
+      "t_ms": 1937.32,
+      "text": " the"
+    },
+    {
+      "t_ms": 1969.72,
+      "text": " target"
+    },
+    {
+      "t_ms": 2003.43,
+      "text": " value"
+    },
+    {
+      "t_ms": 2038.32,
+      "text": ","
+    },
+    {
+      "t_ms": 2069.79,
+      "text": " the"
+    },
+    {
+      "t_ms": 2105.91,
+      "text": " search"
+    },
+    {
+      "t_ms": 2136.71,
+      "text": " continues"
+    },
+    {
+      "t_ms": 2171.9,
+      "text": " in"
+    },
+    {
+      "t_ms": 2206.63,
+      "text": " the"
+    },
+    {
+      "t_ms": 2240.16,
+      "text": " upper"
+    },
+    {
+      "t_ms": 2271.38,
+      "text": " half"
+    },
+    {
+      "t_ms": 2311.21,
+      "text": " of"
+    },
+    {
+      "t_ms": 2347.76,
+      "text": " the"
+    },
+    {
+      "t_ms": 2379.35,
+      "text": " array"
+    },
+    {
+      "t_ms": 2415.7,
+      "text": "."
+    },
+    {
+      "t_ms": 2450.07,
+      "text": " This"
+    },
+    {
+      "t_ms": 2485.16,
+      "text": " process"
+    },
+    {
+      "t_ms": 2517.1,
+      "text": " is"
+    },
+    {
+      "t_ms": 2548.3,
+      "text": " repeated"
+    },
+    {
+      "t_ms": 2581.85,
+      "text": " until"
+    },
+    {
+      "t_ms": 2617.4,
+      "text": " the"
+    },
+    {
+      "t_ms": 2652.29,
+      "text": " target"
+    },
+    {
+      "t_ms": 2686.53,
+      "text": " value"
+    },
+    {
+      "t_ms": 2721.58,
+      "text": " is"
+    },
+    {
+      "t_ms": 2755.3,
+      "text": " found"
+    },
+    {
+      "t_ms": 2790.36,
+      "text": " or"
+    },
+    {
+      "t_ms": 2824.49,
+      "text": " the"
+    },
+    {
+      "t_ms": 2861.6,
+      "text": " array"
+    },
+    {
+      "t_ms": 2898.52,
+      "text": " is"
+    },
+    {
+      "t_ms": 2935.7,
+      "text": " exhausted"
+    },
+    {
+      "t_ms": 2969.88,
+      "text": "."
+    },
+    {
+      "t_ms": 3009.71,
+      "text": "\n"
+    },
+    {
+      "t_ms": 3045.13,
+      "text": "\n"
+    },
+    {
+      "t_ms": 3080.99,
+      "text": "``"
+    },
+    {
+      "t_ms": 3116.92,
+      "text": "``"
+    },
+    {
+      "t_ms": 3150.56,
+      "text": "``"
+    },
+    {
+      "t_ms": 3185.65,
+      "text": "def"
+    },
+    {
+      "t_ms": 3218.27,
+      "text": " binary"
+    },
+    {
+      "t_ms": 3254.53,
+      "text": "_"
+    },
+    {
+      "t_ms": 3318.41,
+      "text": "search"
+    },
+    {
+      "t_ms": 3358.2,
+      "text": "("
+    },
+    {
+      "t_ms": 3397.28,
+      "text": "arr"
+    },
+    {
+      "t_ms": 3434.71,
+      "text": ","
+    },
+    {
+      "t_ms": 3474.1,
+      "text": " x"
+    },
+    {
+      "t_ms": 3512.0,
+      "text": "):"
+    },
+    {
+      "t_ms": 3548.23,
+      "text": "\n"
+    },
+    {
+      "t_ms": 3585.26,
+      "text": "low"
+    },
+    {
+      "t_ms": 3626.05,
+      "text": " ="
+    },
+    {
+      "t_ms": 3662.14,
+      "text": " "
+    },
+    {
+      "t_ms": 3700.74,
+      "text": "0"
+    },
+    {
+      "t_ms": 3736.42,
+      "text": "\n"
+    },
+    {
+      "t_ms": 3770.72,
+      "text": "high"
+    },
+    {
+      "t_ms": 3809.35,
+      "text": " ="
+    },
+    {
+      "t_ms": 3846.61,
+      "text": " len"
+    },
+    {
+      "t_ms": 3885.48,
+      "text": "("
+    },
+    {
+      "t_ms": 3921.38,
+      "text": "arr"
+    },
+    {
+      "t_ms": 3960.67,
+      "text": ")"
+    },
+    {
+      "t_ms": 3997.98,
+      "text": " -"
+    },
+    {
+      "t_ms": 4043.67,
+      "text": " "
+    },
+    {
+      "t_ms": 4084.19,
+      "text": "1"
+    },
+    {
+      "t_ms": 4124.95,
+      "text": "\n"
+    },
+    {
+      "t_ms": 4167.4,
+      "text": "while"
+    },
+    {
+      "t_ms": 4208.45,
+      "text": " low"
+    },
+    {
+      "t_ms": 4248.15,
+      "text": " <="
+    },
+    {
+      "t_ms": 4304.04,
+      "text": " high"
+    },
+    {
+      "t_ms": 4350.66,
+      "text": ":"
+    },
+    {
+      "t_ms": 4385.71,
+      "text": "\n"
+    },
+    {
+      "t_ms": 4426.34,
+      "text": "mid"
+    },
+    {
+      "t_ms": 4467.15,
+      "text": " ="
+    },
+    {
+      "t_ms": 4504.47,
+      "text": " ("
+    },
+    {
+      "t_ms": 4549.62,
+      "text": "low"
+    },
+    {
+      "t_ms": 4590.41,
+      "text": " +"
+    },
+    {
+      "t_ms": 4629.28,
+      "text": " high"
+    },
+    {
+      "t_ms": 4663.74,
+      "text": ")"
+    },
+    {
+      "t_ms": 4701.82,
+      "text": " //"
+    },
+    {
+      "t_ms": 4743.72,
+      "text": " "
+    },
+    {
+      "t_ms": 4783.04,
+      "text": "2"
+    },
+    {
+      "t_ms": 4822.08,
+      "text": "\n"
+    },
+    {
+      "t_ms": 4862.08,
+      "text": "if"
+    },
+    {
+      "t_ms": 4902.12,
+      "text": " arr"
+    },
+    {
+      "t_ms": 4955.26,
+      "text": "["
+    },
+    {
+      "t_ms": 4998.85,
+      "text": "mid"
+    },
+    {
+      "t_ms": 5063.56,
+      "text": "]"
+    }
+  ],
+  "adaptive_trace": [
+    {
+      "step": 1,
+      "t_ms": 102.17,
+      "total_tokens": 3,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 3,
+      "ewma_p0": 0.604,
+      "text": " comparing the middle"
+    },
+    {
+      "step": 2,
+      "t_ms": 143.53,
+      "total_tokens": 7,
+      "active_tree": "wide",
+      "tree_size": 24,
+      "tree_depth": 3,
+      "accepted": 4,
+      "ewma_p0": 0.7228,
+      "text": " element of the array"
+    },
+    {
+      "step": 3,
+      "t_ms": 191.99,
+      "total_tokens": 11,
+      "active_tree": "wide",
+      "tree_size": 24,
+      "tree_depth": 3,
+      "accepted": 4,
+      "ewma_p0": 0.806,
+      "text": " to the target value"
+    },
+    {
+      "step": 4,
+      "t_ms": 261.29,
+      "total_tokens": 16,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 5,
+      "ewma_p0": 0.7892,
+      "text": ". If the middle element"
+    },
+    {
+      "step": 5,
+      "t_ms": 309.55,
+      "total_tokens": 18,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 2,
+      "ewma_p0": 0.7024,
+      "text": " is equal"
+    },
+    {
+      "step": 6,
+      "t_ms": 357.42,
+      "total_tokens": 23,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 5,
+      "ewma_p0": 0.7917,
+      "text": " to the target value,"
+    },
+    {
+      "step": 7,
+      "t_ms": 410.43,
+      "total_tokens": 27,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 4,
+      "ewma_p0": 0.6292,
+      "text": " the search is complete"
+    },
+    {
+      "step": 8,
+      "t_ms": 457.56,
+      "total_tokens": 31,
+      "active_tree": "wide",
+      "tree_size": 24,
+      "tree_depth": 3,
+      "accepted": 4,
+      "ewma_p0": 0.6404,
+      "text": ". If the middle"
+    },
+    {
+      "step": 9,
+      "t_ms": 503.05,
+      "total_tokens": 35,
+      "active_tree": "wide",
+      "tree_size": 24,
+      "tree_depth": 3,
+      "accepted": 4,
+      "ewma_p0": 0.6483,
+      "text": " element is greater than"
+    },
+    {
+      "step": 10,
+      "t_ms": 551.32,
+      "total_tokens": 39,
+      "active_tree": "wide",
+      "tree_size": 24,
+      "tree_depth": 3,
+      "accepted": 4,
+      "ewma_p0": 0.7538,
+      "text": " the target value,"
+    },
+    {
+      "step": 11,
+      "t_ms": 604.75,
+      "total_tokens": 42,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 3,
+      "ewma_p0": 0.7277,
+      "text": " the search continues"
+    },
+    {
+      "step": 12,
+      "t_ms": 653.71,
+      "total_tokens": 45,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 3,
+      "ewma_p0": 0.6094,
+      "text": " in the lower"
+    },
+    {
+      "step": 13,
+      "t_ms": 695.27,
+      "total_tokens": 49,
+      "active_tree": "wide",
+      "tree_size": 24,
+      "tree_depth": 3,
+      "accepted": 4,
+      "ewma_p0": 0.7266,
+      "text": " half of the array"
+    },
+    {
+      "step": 14,
+      "t_ms": 741.62,
+      "total_tokens": 53,
+      "active_tree": "wide",
+      "tree_size": 24,
+      "tree_depth": 3,
+      "accepted": 4,
+      "ewma_p0": 0.8086,
+      "text": ". If the middle"
+    },
+    {
+      "step": 15,
+      "t_ms": 794.46,
+      "total_tokens": 58,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 5,
+      "ewma_p0": 0.866,
+      "text": " element is less than the"
+    },
+    {
+      "step": 16,
+      "t_ms": 855.33,
+      "total_tokens": 65,
+      "active_tree": "deep",
+      "tree_size": 24,
+      "tree_depth": 6,
+      "accepted": 7,
+      "ewma_p0": 0.9062,
+      "text": " target value, the search continues in"
+    },
+    {
+      "step": 17,
+      "t_ms": 915.61,
+      "total_tokens": 72,
+      "active_tree": "deep",
+      "tree_size": 24,
+      "tree_depth": 6,
+      "accepted": 7,
+      "ewma_p0": 0.9343,
+      "text": " the upper half of the array."
+    },
+    {
+      "step": 18,
+      "t_ms": 971.69,
+      "total_tokens": 73,
+      "active_tree": "deep",
+      "tree_size": 24,
+      "tree_depth": 6,
+      "accepted": 1,
+      "ewma_p0": 0.654,
+      "text": " This"
+    },
+    {
+      "step": 19,
+      "t_ms": 1014.2,
+      "total_tokens": 77,
+      "active_tree": "wide",
+      "tree_size": 24,
+      "tree_depth": 3,
+      "accepted": 4,
+      "ewma_p0": 0.6578,
+      "text": " process is repeated until"
+    },
+    {
+      "step": 20,
+      "t_ms": 1061.04,
+      "total_tokens": 81,
+      "active_tree": "wide",
+      "tree_size": 24,
+      "tree_depth": 3,
+      "accepted": 4,
+      "ewma_p0": 0.7605,
+      "text": " the target value is"
+    },
+    {
+      "step": 21,
+      "t_ms": 1112.9,
+      "total_tokens": 86,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 5,
+      "ewma_p0": 0.7573,
+      "text": " found or the array is"
+    },
+    {
+      "step": 22,
+      "t_ms": 1164.91,
+      "total_tokens": 91,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 5,
+      "ewma_p0": 0.8301,
+      "text": " exhausted.\n\n``"
+    },
+    {
+      "step": 23,
+      "t_ms": 1218.78,
+      "total_tokens": 96,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 5,
+      "ewma_p0": 0.8811,
+      "text": "````def binary_"
+    },
+    {
+      "step": 24,
+      "t_ms": 1284.59,
+      "total_tokens": 103,
+      "active_tree": "deep",
+      "tree_size": 24,
+      "tree_depth": 6,
+      "accepted": 7,
+      "ewma_p0": 0.9168,
+      "text": "search(arr, x):\n"
+    },
+    {
+      "step": 25,
+      "t_ms": 1342.27,
+      "total_tokens": 104,
+      "active_tree": "deep",
+      "tree_size": 24,
+      "tree_depth": 6,
+      "accepted": 1,
+      "ewma_p0": 0.6417,
+      "text": "low"
+    },
+    {
+      "step": 26,
+      "t_ms": 1385.07,
+      "total_tokens": 108,
+      "active_tree": "wide",
+      "tree_size": 24,
+      "tree_depth": 3,
+      "accepted": 4,
+      "ewma_p0": 0.7492,
+      "text": " = 0\n"
+    },
+    {
+      "step": 27,
+      "t_ms": 1436.49,
+      "total_tokens": 113,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 5,
+      "ewma_p0": 0.8245,
+      "text": "high = len(arr"
+    },
+    {
+      "step": 28,
+      "t_ms": 1487.35,
+      "total_tokens": 118,
+      "active_tree": "balanced",
+      "tree_size": 24,
+      "tree_depth": 4,
+      "accepted": 5,
+      "ewma_p0": 0.8771,
+      "text": ") - 1\n"
+    },
+    {
+      "step": 29,
+      "t_ms": 1547.68,
+      "total_tokens": 125,
+      "active_tree": "deep",
+      "tree_size": 24,
+      "tree_depth": 6,
+      "accepted": 7,
+      "ewma_p0": 0.914,
+      "text": "while low <= high:\nmid"
+    },
+    {
+      "step": 30,
+      "t_ms": 1608.75,
+      "total_tokens": 132,
+      "active_tree": "deep",
+      "tree_size": 24,
+      "tree_depth": 6,
+      "accepted": 7,
+      "ewma_p0": 0.9398,
+      "text": " = (low + high) //"
+    },
+    {
+      "step": 31,
+      "t_ms": 1670.44,
+      "total_tokens": 139,
+      "active_tree": "deep",
+      "tree_size": 24,
+      "tree_depth": 6,
+      "accepted": 7,
+      "ewma_p0": 0.9579,
+      "text": " 2\nif arr[mid"
+    },
+    {
+      "step": 32,
+      "t_ms": 1731.71,
+      "total_tokens": 140,
+      "active_tree": "deep",
+      "tree_size": 24,
+      "tree_depth": 6,
+      "accepted": 1,
+      "ewma_p0": 0.9705,
+      "text": "]"
+    }
+  ]
+}
