@@ -29,7 +29,7 @@
 
 1. **Why normal LLM decoding wastes GPU compute:** Generating 1 token at a time is memory-bandwidth bound. On an RTX 4060 Laptop GPU, verifying **32 candidate tokens in parallel** with `SmolLM2-1.7B` takes **`18.05 ms`** vs. **`16.84 ms`** for 1 token (**only `+7.2%` latency for `32×` more tokens**).
 2. **Fixing the 30-layer draft bottleneck:** In eager PyTorch, the tiny 30-layer draft model (`SmolLM2-135M`) spent `21.81 ms/step` purely in Python kernel-launch overhead. Capturing PyTorch's native **`torch.cuda.CUDAGraph()` + `StaticCache`** with **GPU-resident 2D tree masks** cuts draft latency **`5.3×`** to **`4.07 ms`** for up to 8 parallel draft nodes — with **zero `gcc` or Triton compilation**.
-3. **Exact Tree DP + Online Adaptive Switching:** Different tasks want different verification tree shapes (predictable **Code** wants a *deep, narrow* tree; uncertain **Prose** wants a *wide, shallow* tree). SpecTree solves for a 3-tree hardware-optimal portfolio (`Deep`, `Balanced`, `Wide`) via Exact Tree DP, pre-captures their CUDA Graphs once, and uses an **online EWMA acceptance estimator** to hot-swap trees mid-generation in **`< 0.01 ms`**.
+3. **Exact Tree DP + Online Adaptive Switching:** Different tasks want different verification tree shapes (boilerplate **Code** wants a pure linear chain, structured **Math** wants a *deep/balanced* tree, uncertain **Prose** wants a *wide, shallow* tree). SpecTree builds a 4-tier hardware-optimal portfolio (`Ultra Linear d=6`, `Deep`, `Balanced`, `Wide`) via Exact Tree DP, pre-captures their CUDA Graphs once, and uses an **online EWMA acceptance estimator** to hot-swap trees mid-generation in **`< 0.01 ms`**.
 
 ---
 
@@ -59,7 +59,7 @@ All 7 methods evaluated on the exact same 20 prompts (`5 Code`, `5 Math`, `5 Pro
 | `Eager PyTorch AR (k=1)` | `40.2` | `40.4` | `40.3` | `41.3` | `40.6` `[40.2, 40.9]` | `1.00` | `1.00×` | `0.72×` |
 
 ### Empirical Highlights
-- **#1 Overall & #1 on Code, Math, and Prose:** Online adaptation avoids the sharp off-domain collapse of static methods — `Linear (d=5)` drops to `60.0 tok/s` on Prose (as low as `48.5 tok/s` on individual prompts, *slower than `CUDAGraph AR`*!), and `Static Deep DP` drops to `61.4 tok/s`, whereas `Adaptive SpecTree` holds **`74.4 tok/s`** (`+24%` over Linear).
+- **#1 Overall & #1 on Code, Math, and Prose:** Online adaptation avoids the sharp off-domain collapse of static methods — `Linear (d=5)` drops to `60.0 tok/s` on Prose (as low as `48.5 tok/s` on individual prompts, *slower than `CUDAGraph AR`*!), and `Static Deep DP` drops to `61.4 tok/s`, whereas `Adaptive SpecTree v1.1` holds **`77.0 tok/s`** (`+28%` over Linear).
 - **Mathematical Verification (`8/8` CPU tests + GPU gate):**
   - **Tree Optimality:** `solve_tree_dp_fixed == solve_tree_heap_fixed == brute_force_global_optimum` to `< 1e-12` (`tests/test_cpu_core.py`); Simulated Annealing (`optimize_tree_sa`) matches Exact DP to `99.7%–100.0%`.
   - **Lossless Greedy Verification:** 100% token-for-token exact equivalence with autoregressive decoding in FP32 (`FP32 linear exact: True`, `balanced exact: True`) and on Code/Prose in BF16.
@@ -99,7 +99,7 @@ All 7 methods evaluated on the exact same 20 prompts (`5 Code`, `5 Math`, `5 Pro
 
 ## Honest Findings & Limitations
 
-1. **Mixed-Regime Linear Chain Nuance:** On the 5 `Mixed` prompts, `Linear (d=5)` edged out `Adaptive SpecTree` (`84.0` vs. `79.8 tok/s`) because several prompts quickly shifted into predictable Python boilerplate where a 1-branch linear chain avoids multi-branch `topk` host work. Adding a `linear_d6` ultra-high-confidence tier to the adaptive portfolio is a direct next step.
+1. **Mixed-Regime Linear Chain Nuance:** On the 5 `Mixed` prompts, adding the `ultra` (`Linear d=6`) tier in `v1.1` lifted `Adaptive SpecTree` from `79.8` to `82.6 tok/s`, closing most of the gap to static `Linear (d=5)` (`84.0 tok/s`), which still edges out by `~1.7%` on prompts that shift quickly into predictable boilerplate without paying switching latency.
 2. **BF16 GEMV-vs-GEMM Rounding:** On 1 of 3 exactness prompts (`Math`, token 33), a near-tie logit flips greedy `argmax` in BF16 due to 1-ULP rounding between `q=1` (GEMV) and `q=N` (GEMM). Running the exact same tree verifier in **FP32** yields **100% token-for-token exact equivalence**.
 3. **Methodological Scope:** Tree DP (Sequoia), residual rejection sampling (Leviathan et al.), and CUDA Graphs are established techniques; the contribution here is empirical and systems-oriented—combining exact hardware-profiled DP tree portfolios with zero-compiler CUDA-Graph hot-swapping and online EWMA switching on an 8 GB consumer GPU.
 4. **Hardware & Model Scope:** Evaluated on an RTX 4060 Laptop GPU (8 GB) across two model families (`SmolLM2-135M → 1.7B` and `Qwen2.5-0.5B → 1.5B`, `StaticCache`, `max_cache_len=512`).
@@ -124,7 +124,8 @@ spec_tree/
 ├── scripts/
 │   ├── profile_compiled.py        # Native CUDAGraph + StaticCache latency profiler
 │   ├── run_full_suite.py          # 20-prompt statistical benchmark (95% CIs) + live trace recorder
-│   ├── plot_results.py            # Generates figures/fig1..fig4.png (CPU-only)
+│   ├── run_v1_1_suite.py          # 4-tier adaptive + live GPU T=0.7 + Qwen2.5 generalization suite
+│   ├── plot_results.py            # Generates figures/fig1..fig5.png (CPU-only)
 │   ├── make_demo_gif.py           # Renders media/demo_spectree_live.gif (CPU-only)
 │   └── make_arch_diagram.py       # Renders media/spectree_architecture.png (CPU-only)
 ├── results/                       # Raw JSON hardware profiles, 20-prompt suite, and live trace
@@ -140,8 +141,9 @@ pytest tests/test_cpu_core.py -v
 python -m src.profiler --device cuda --out results/gpu_profile.json
 python -m scripts.profile_compiled
 
-# 3. Full 20-prompt benchmark, figures, and animated GIF
+# 3. Full 20-prompt benchmark, v1.1 generalization suite, figures, and animated GIF
 python -m scripts.run_full_suite
+python -m scripts.run_v1_1_suite
 python -m scripts.plot_results
 python -m scripts.make_demo_gif
 ```
