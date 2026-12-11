@@ -141,6 +141,15 @@ python -m scripts.make_demo_gif
 
 ---
 
+## Acknowledgments & References
+
+- **Models:** [`HuggingFaceTB/SmolLM2-135M`](https://huggingface.co/HuggingFaceTB/SmolLM2-135M) and [`HuggingFaceTB/SmolLM2-1.7B`](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B) (Apache-2.0).
+- **Frameworks & Libraries:** [PyTorch](https://pytorch.org/) (`torch.cuda.CUDAGraph`), [HuggingFace Transformers](https://github.com/huggingface/transformers) (`StaticCache`, `DynamicCache`), NumPy, Matplotlib, Pillow, and pytest.
+- **Foundational Literature:**
+  - Leviathan, Kalman, & Matias (2023), *Fast Inference from Transformers via Speculative Decoding* (`arXiv:2211.17192`).
+  - Miao et al. (2024), *SpecInfer: Accelerating Generative Large Language Model Serving with Tree-based Speculative Inference and Verification* (`arXiv:2305.09781`).
+  - Chen et al. (2024), *Sequoia: Scalable, Robust, and Hardware-aware Speculative Decoding* (`arXiv:2402.12374`).
+
 ## License & Citation
 
 Copyright © 2026 **n1ghtr1der**. Released under the [SpecTree Non-Commercial Attribution License](LICENSE) — free for personal, educational, and non-commercial research with attribution; commercial use requires written permission (contact via GitHub Issues).
@@ -150,6 +159,6 @@ Copyright © 2026 **n1ghtr1der**. Released under the [SpecTree Non-Commercial At
   author       = {n1ghtr1der},
   title        = {SpecTree: Online Adaptive Hardware-Optimal Tree Speculative Decoding via Exact Tree DP and Native CUDA Graphs},
   year         = {2026},
-  howpublished = {GitHub Repository}
+  howpublished = {\url{https://github.com/n1ghtr1der365/spec-tree}}
 }
 ```
