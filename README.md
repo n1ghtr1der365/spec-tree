@@ -5,8 +5,8 @@
 ### Online Adaptive Hardware-Optimal Tree Speculative Decoding via Exact Tree DP & Native CUDA Graphs
 
 [![GPU](https://img.shields.io/badge/GPU-RTX%204060%20Laptop%20(8%20GB)-0ea5e9?style=for-the-badge)]()
-[![Models](https://img.shields.io/badge/Models-SmolLM2--135M%20%E2%86%92%201.7B%20(BF16)-8b5cf6?style=for-the-badge)]()
-[![Speedup](https://img.shields.io/badge/20--Prompt%20Mean-1.97%C3%97%20vs%20Eager%20%7C%20%231%20Overall-10b981?style=for-the-badge)]()
+[![Models](https://img.shields.io/badge/Models-SmolLM2%20%2B%20Qwen2.5%20(BF16)-8b5cf6?style=for-the-badge)]()
+[![Speedup](https://img.shields.io/badge/20--Prompt%20Mean-2.01%C3%97%20vs%20Eager%20%7C%20%231%20Overall-10b981?style=for-the-badge)]()
 [![Zero Compiler](https://img.shields.io/badge/Runtime-Pure%20PyTorch%20CUDAGraph%20(Zero%20gcc)-f59e0b?style=for-the-badge)]()
 [![License](https://img.shields.io/badge/License-Non--Commercial%20Attribution-64748b?style=for-the-badge)](LICENSE)
 
@@ -18,7 +18,7 @@
 
 ---
 
-**SpecTree** accelerates autoregressive LLM inference on a consumer 8 GB GPU (**NVIDIA RTX 4060 Laptop GPU**) with **zero weight changes**, **zero custom CUDA/Triton kernels**, and **zero C compiler dependencies**. Across a controlled **20-prompt, 4-regime benchmark** (`Code`, `Math`, `Prose`, `Mixed`), **Online Adaptive SpecTree** ranks **#1 overall (`79.9 tok/s`, 95% CI `[75.6, 84.3]`)** — **`1.97×` faster than Eager PyTorch AR** and **`1.42×` faster than CUDA-Graph AR**, strictly beating every static speculative baseline without offline domain calibration.
+**SpecTree** accelerates autoregressive LLM inference on a consumer 8 GB GPU (**NVIDIA RTX 4060 Laptop GPU**) with **zero weight changes**, **zero custom CUDA/Triton kernels**, and **zero C compiler dependencies**. Across a controlled **20-prompt, 4-regime benchmark** (`Code`, `Math`, `Prose`, `Mixed`) on `SmolLM2-135M → 1.7B`, **4-Tier Online Adaptive SpecTree** ranks **#1 overall (`81.7 tok/s`, 95% CI `[76.6, 86.9]`)** — **`2.01×` faster than Eager PyTorch AR** and **`1.45×` faster than CUDA-Graph AR** — and generalizes directly to a second architecture (**`Qwen2.5-0.5B → 1.5B`**, 151k vocab), ranking **#1 overall again (`71.8 tok/s`, `1.97×` vs. Eager)**.
 
 > [!NOTE]
 > **Research & Engineering Workflow:** Developed using an AI-assisted research and verification workflow with exact standalone mathematical checks (`Exact Tree DP == Max-Heap == Brute-Force` to `< 1e-12`, 50,000-trial Monte Carlo lossless rejection-sampling verification, and live FP32 exactness gates). All benchmarks are reproducible from scratch on a single 8 GB GPU; see [Honest Findings & Limitations](#honest-findings--limitations).
@@ -49,7 +49,8 @@ All 7 methods evaluated on the exact same 20 prompts (`5 Code`, `5 Math`, `5 Pro
 
 | Method | Code `tok/s` | Math `tok/s` | Prose `tok/s` | Mixed `tok/s` | **Overall 20-Prompt `tok/s` `[95% CI]`** | Mean Acc/Step | vs. Eager AR | vs. CG-AR |
 | :--- | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: |
-| **`Adaptive SpecTree` (Ours)** | **`86.0`** | **`79.4`** | **`74.4`** | `79.8` | **`79.9`** `[75.6, 84.3]` | `4.12` | **`1.97×`** | **`1.42×`** |
+| **`Adaptive SpecTree v1.1` (4-Tier)** | **`87.6`** | **`79.8`** | **`77.0`** | `82.6` | **`81.7`** `[76.6, 86.9]` | `4.06` | **`2.01×`** | **`1.45×`** |
+| `Adaptive SpecTree v1.0` (3-Tier) | `86.0` | `79.4` | `74.4` | `79.8` | `79.9` `[75.6, 84.3]` | `4.12` | `1.97×` | `1.42×` |
 | `Linear Chain (d=5)` | `84.5` | `73.8` | `60.0` | **`84.0`** | `75.6` `[69.1, 82.0]` | `3.42` | `1.86×` | `1.34×` |
 | `Static Wide DP (N=24, D=3)` | `76.4` | `75.4` | `72.4` | `76.5` | `75.2` `[72.9, 77.4]` | `3.48` | `1.85×` | `1.34×` |
 | `Static Deep DP (N=24, D=6)` | `82.4` | `76.7` | `61.4` | `79.8` | `75.1` `[69.5, 80.7]` | **`4.54`** | `1.85×` | `1.33×` |
@@ -88,6 +89,12 @@ All 7 methods evaluated on the exact same 20 prompts (`5 Code`, `5 Math`, `5 Pro
   <img src="figures/fig4_adaptive_online_trace.png" alt="Online Adaptive Controller Trace" width="96%"/>
 </div>
 
+### 5. Cross-Architecture Generalization (`Qwen2.5`) & Live GPU Stochastic Sampling ($T = 0.7$)
+*Left: On **`Qwen2.5-0.5B → Qwen2.5-1.5B`** (151k vocab, 3× param ratio), 4-Tier `Adaptive SpecTree` ranks **#1 overall (`71.8 tok/s`, `1.97×` vs. Eager)** and rescues Prose from `Linear (d=5)`'s collapse (`42.6 → 56.4 tok/s`, `+32%`). Right: Live GPU lossless rejection sampling ($T = 0.7$) beats `CUDAGraph AR` on **4/4 regimes** (`57.7–63.9` vs. `56.1–57.0 tok/s`).*
+<div align="center">
+  <img src="figures/fig5_v1_1_generalization.png" alt="Qwen2.5 Cross-Architecture Generalization and Live GPU T=0.7 Stochastic Sampling" width="96%"/>
+</div>
+
 ---
 
 ## Honest Findings & Limitations
@@ -95,7 +102,7 @@ All 7 methods evaluated on the exact same 20 prompts (`5 Code`, `5 Math`, `5 Pro
 1. **Mixed-Regime Linear Chain Nuance:** On the 5 `Mixed` prompts, `Linear (d=5)` edged out `Adaptive SpecTree` (`84.0` vs. `79.8 tok/s`) because several prompts quickly shifted into predictable Python boilerplate where a 1-branch linear chain avoids multi-branch `topk` host work. Adding a `linear_d6` ultra-high-confidence tier to the adaptive portfolio is a direct next step.
 2. **BF16 GEMV-vs-GEMM Rounding:** On 1 of 3 exactness prompts (`Math`, token 33), a near-tie logit flips greedy `argmax` in BF16 due to 1-ULP rounding between `q=1` (GEMV) and `q=N` (GEMM). Running the exact same tree verifier in **FP32** yields **100% token-for-token exact equivalence**.
 3. **Methodological Scope:** Tree DP (Sequoia), residual rejection sampling (Leviathan et al.), and CUDA Graphs are established techniques; the contribution here is empirical and systems-oriented—combining exact hardware-profiled DP tree portfolios with zero-compiler CUDA-Graph hot-swapping and online EWMA switching on an 8 GB consumer GPU.
-4. **Hardware & Model Scope:** Evaluated on an RTX 4060 Laptop GPU (8 GB) with `SmolLM2-135M → SmolLM2-1.7B` (`StaticCache`, `max_cache_len=512`).
+4. **Hardware & Model Scope:** Evaluated on an RTX 4060 Laptop GPU (8 GB) across two model families (`SmolLM2-135M → 1.7B` and `Qwen2.5-0.5B → 1.5B`, `StaticCache`, `max_cache_len=512`).
 
 ---
 
@@ -143,7 +150,7 @@ python -m scripts.make_demo_gif
 
 ## Acknowledgments & References
 
-- **Models:** [`HuggingFaceTB/SmolLM2-135M`](https://huggingface.co/HuggingFaceTB/SmolLM2-135M) and [`HuggingFaceTB/SmolLM2-1.7B`](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B) (Apache-2.0).
+- **Models:** [`HuggingFaceTB/SmolLM2-135M`](https://huggingface.co/HuggingFaceTB/SmolLM2-135M), [`HuggingFaceTB/SmolLM2-1.7B`](https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B), [`Qwen/Qwen2.5-0.5B`](https://huggingface.co/Qwen/Qwen2.5-0.5B), and [`Qwen/Qwen2.5-1.5B`](https://huggingface.co/Qwen/Qwen2.5-1.5B) (Apache-2.0).
 - **Frameworks & Libraries:** [PyTorch](https://pytorch.org/) (`torch.cuda.CUDAGraph`), [HuggingFace Transformers](https://github.com/huggingface/transformers) (`StaticCache`, `DynamicCache`), NumPy, Matplotlib, Pillow, and pytest.
 - **Foundational Literature:**
   - Leviathan, Kalman, & Matias (2023), *Fast Inference from Transformers via Speculative Decoding* (`arXiv:2211.17192`).

@@ -244,6 +244,58 @@ def plot_fig4_adaptive_trace(demo: dict, out_dir: Path) -> None:
     plt.close(fig)
 
 
+def plot_fig5_v1_1(v11: dict, out_dir: Path) -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.0, 4.6), gridspec_kw={"width_ratios": [1.3, 1.0]})
+
+    # Left: Cross-Architecture Generalization (Qwen2.5-0.5B -> 1.5B)
+    q = v11["qwen25"]
+    regimes = ["code", "math", "prose", "mixed"]
+    x = np.arange(len(regimes) + 1)
+    methods = [
+        ("eager_ar", "Eager AR", "#64748b"),
+        ("cudagraph_ar", "CUDAGraph AR", "#94a3b8"),
+        ("linear_d5", "Linear (d=5)", "#f59e0b"),
+        ("adaptive_spectree", "Adaptive SpecTree v1.1", "#10b981"),
+    ]
+    w = 0.19
+    for idx, (key, lbl, col) in enumerate(methods):
+        vals = [float(np.mean([r["tok_per_s"] for r in q["per_regime"][reg][key]])) for reg in regimes]
+        vals.append(q["overall"][key]["mean_tps"])
+        off = (idx - (len(methods) - 1) / 2) * w
+        ax1.bar(x + off, vals, width=w * 0.92, label=lbl, color=col)
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(["Code", "Math", "Prose", "Mixed", "OVERALL"], fontweight="bold")
+    ax1.set_ylabel("Mean Throughput (tokens / sec)")
+    ax1.set_title("Cross-Architecture Generalization: Qwen2.5-0.5B → 1.5B (151k Vocab)")
+    ax1.set_ylim(0, 102)
+    ax1.grid(True, axis="y")
+    ax1.legend(ncol=2, fontsize=8.2, facecolor="#0f172a", edgecolor="#475569")
+
+    # Right: Live GPU Stochastic Rejection Sampling (T=0.7) on SmolLM2
+    st = v11["smollm2"]["stochastic_t07"]
+    x2 = np.arange(len(regimes))
+    cg_vals = [st[r]["cg_ar_tps"] for r in regimes]
+    sp_vals = [st[r]["stoch_adaptive_tps"] for r in regimes]
+    w2 = 0.34
+    ax2.bar(x2 - w2 / 2, cg_vals, width=w2, label="CUDAGraph AR (T=0.7)", color="#94a3b8")
+    bars = ax2.bar(x2 + w2 / 2, sp_vals, width=w2, label="Lossless Stochastic SpecTree (T=0.7)", color="#38bdf8")
+    for b, r in zip(bars, regimes):
+        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.0, f"{st[r]['stoch_acc']:.1f}t", ha="center", va="bottom", fontsize=8, color="#7dd3fc", fontweight="bold")
+
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(["Code", "Math", "Prose", "Mixed"], fontweight="bold")
+    ax2.set_ylabel("Throughput (tokens / sec)")
+    ax2.set_title("Live GPU Lossless Stochastic Sampling (T = 0.7)")
+    ax2.set_ylim(0, 78)
+    ax2.grid(True, axis="y")
+    ax2.legend(fontsize=8.2, facecolor="#0f172a", edgecolor="#475569", loc="lower right")
+
+    fig.tight_layout()
+    fig.savefig(out_dir / "fig5_v1_1_generalization.png", dpi=180)
+    plt.close(fig)
+
+
 def main() -> None:
     _style()
     eager = json.loads(Path("results/gpu_profile.json").read_text(encoding="utf-8"))
@@ -257,7 +309,12 @@ def main() -> None:
     plot_fig2_trees(demo, out_dir)
     plot_fig3_suite_ci(suite, out_dir)
     plot_fig4_adaptive_trace(demo, out_dir)
-    print("[plot] Generated all 4 figures in figures/", flush=True)
+    v11_path = Path("results/v1_1_upgrades.json")
+    if v11_path.exists():
+        plot_fig5_v1_1(json.loads(v11_path.read_text(encoding="utf-8")), out_dir)
+        print("[plot] Generated all 5 figures in figures/", flush=True)
+    else:
+        print("[plot] Generated all 4 figures in figures/", flush=True)
 
 
 if __name__ == "__main__":

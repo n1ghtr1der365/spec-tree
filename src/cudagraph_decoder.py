@@ -18,7 +18,7 @@ import torch
 from transformers import StaticCache
 
 from src.tree_decoder import DecodeStats
-from src.tree_mask import build_ancestor_mask, verify_tree_greedy
+from src.tree_mask import build_ancestor_mask, verify_tree_greedy, verify_tree_stochastic
 from src.tree_optimizer import SpecTree
 
 
@@ -258,33 +258,36 @@ class AdaptiveTreeController:
 
     Tracks empirical top-1 match rate p0 across recent verification steps with
     hysteresis to prevent thrashing between regimes:
-      - High confidence (p0 >= high_thresh) -> 'deep' (Code / predictable)
-      - Medium confidence                   -> 'balanced' (Math / structured)
-      - Low confidence  (p0 <= low_thresh)  -> 'wide' (Prose / uncertain)
+      - Ultra confidence (p0 >= ultra_thresh) -> 'ultra' (Linear d=6, zero branching overhead)
+      - High confidence  (p0 >= high_thresh)  -> 'deep' (Code / predictable)
+      - Medium confidence                     -> 'balanced' (Math / structured)
+      - Low confidence   (p0 <= low_thresh)   -> 'wide' (Prose / uncertain)
     """
 
     def __init__(
         self,
         alpha: float = 0.30,
         init_p0: float = 0.75,
-        high_thresh: float = 0.84,
+        ultra_thresh: float = 0.90,
+        high_thresh: float = 0.82,
         low_thresh: float = 0.70,
-        hysteresis: float = 0.03,
+        hysteresis: float = 0.025,
+        enable_ultra: bool = True,
     ) -> None:
         self.alpha = alpha
         self.ewma_p0 = init_p0
+        self.ultra_thresh = ultra_thresh
         self.high_thresh = high_thresh
         self.low_thresh = low_thresh
         self.hysteresis = hysteresis
+        self.enable_ultra = enable_ultra
         self.active = "balanced"
         self.switches = 0
 
     def observe_and_select(self, accepted_nodes: list[int], tree: SpecTree) -> str:
         """Update EWMA from accepted path and return next active tree regime name."""
-        # Count how many rank-0 (top-1) edges were accepted vs attempted along the path
         n_acc_edges = len(accepted_nodes) - 1
         top1_hits = sum(1 for u in accepted_nodes[1:] if tree.ranks[u] == 0)
-        # If the path stopped before max_depth (a rejection occurred), that counts as 1 miss
         deepest = accepted_nodes[-1]
         stopped_by_miss = tree.depths[deepest] < tree.max_depth
         attempts = n_acc_edges + (1 if stopped_by_miss else 0)
@@ -294,18 +297,24 @@ class AdaptiveTreeController:
 
         prev = self.active
         h = self.hysteresis
-        if prev == "deep":
-            if self.ewma_p0 < self.high_thresh - h:
-                self.active = "wide" if self.ewma_p0 < self.low_thresh else "balanced"
-        elif prev == "wide":
-            if self.ewma_p0 > self.low_thresh + h:
-                self.active = "deep" if self.ewma_p0 >= self.high_thresh else "balanced"
-        else:  # balanced
-            if self.ewma_p0 >= self.high_thresh:
-                self.active = "deep"
-            elif self.ewma_p0 <= self.low_thresh:
-                self.active = "wide"
+        p = self.ewma_p0
 
+        if self.enable_ultra and p >= self.ultra_thresh:
+            cand = "ultra"
+        elif prev == "ultra" and self.enable_ultra and p >= self.ultra_thresh - h:
+            cand = "ultra"
+        elif p >= self.high_thresh:
+            cand = "deep"
+        elif prev == "deep" and p >= self.high_thresh - h:
+            cand = "deep"
+        elif p <= self.low_thresh:
+            cand = "wide"
+        elif prev == "wide" and p <= self.low_thresh + h:
+            cand = "wide"
+        else:
+            cand = "balanced"
+
+        self.active = cand
         if self.active != prev:
             self.switches += 1
         return self.active
@@ -371,15 +380,23 @@ def _run_tree_verify_step(
     plan: CompiledTreePlan,
     root_token: int,
     prefix_len: int,
+    temperature: float = 0.0,
+    rng: np.random.Generator | None = None,
 ) -> tuple[list[int], list[int], int, list[int]]:
-    """Execute one full draft + verify + KV-compact step using GPU-resident masks."""
+    """Execute one full draft + verify + KV-compact step using GPU-resident masks.
+
+    Supports both greedy (temperature=0.0) and lossless stochastic tree rejection
+    sampling (temperature > 0.0).
+    """
     device = target_runner.device
     tree = plan.tree
     n_nodes = tree.size
     max_depth = tree.max_depth
+    stochastic = temperature > 0.0
 
     tree_tokens = [0] * n_nodes
     tree_tokens[0] = root_token
+    draft_probs_np: np.ndarray | None = None
     d_write = prefix_len
     draft_calls = 0
 
@@ -397,11 +414,23 @@ def _run_tree_verify_step(
         d_write += q_len
         draft_calls += 1
 
-        for qi, u in enumerate(lvl):
-            cr = plan.child_ranks[u]
-            top_ids = torch.topk(d_logits[0, qi], k=len(cr), dim=-1).indices.tolist()
-            for child_id, r in cr:
-                tree_tokens[child_id] = top_ids[r]
+        if not stochastic:
+            for qi, u in enumerate(lvl):
+                cr = plan.child_ranks[u]
+                top_ids = torch.topk(d_logits[0, qi], k=len(cr), dim=-1).indices.tolist()
+                for child_id, r in cr:
+                    tree_tokens[child_id] = top_ids[r]
+        else:
+            probs_t = torch.softmax(d_logits[0].float() / temperature, dim=-1)
+            if draft_probs_np is None:
+                draft_probs_np = np.zeros((n_nodes, int(probs_t.shape[-1])), dtype=np.float64)
+            for qi, u in enumerate(lvl):
+                p_u = probs_t[qi]
+                draft_probs_np[u] = p_u.cpu().numpy()
+                cr = plan.child_ranks[u]
+                sampled = torch.multinomial(p_u, num_samples=len(cr), replacement=True).tolist()
+                for idx_c, (child_id, _) in enumerate(cr):
+                    tree_tokens[child_id] = sampled[idx_c]
 
     # Single-pass parallel target verification with GPU-resident mask
     t_pos = (plan.depths_gpu + prefix_len).unsqueeze(0)
@@ -410,8 +439,16 @@ def _run_tree_verify_step(
         t_ids, prefix_len, plan.target_tree_add_mask, t_pos, write_offset=prefix_len
     )
 
-    target_preds = t_logits[0].argmax(dim=-1).tolist()
-    accepted_nodes, emitted = verify_tree_greedy(tree.parents, tree_tokens, target_preds)
+    if not stochastic:
+        target_preds = t_logits[0].argmax(dim=-1).tolist()
+        accepted_nodes, emitted = verify_tree_greedy(tree.parents, tree_tokens, target_preds)
+    else:
+        assert draft_probs_np is not None
+        target_probs_np = torch.softmax(t_logits[0].float() / temperature, dim=-1).cpu().numpy()
+        local_rng = rng if rng is not None else np.random.default_rng()
+        accepted_nodes, emitted = verify_tree_stochastic(
+            tree.parents, tree_tokens, draft_probs_np, target_probs_np, local_rng
+        )
 
     # Compact target & draft StaticCaches in-place
     target_runner.compact(prefix_len, accepted_nodes)
@@ -449,6 +486,8 @@ def generate_spec_tree_cg(
     max_new_tokens: int,
     eos_token_id: int | None = None,
     plan: CompiledTreePlan | None = None,
+    temperature: float = 0.0,
+    seed: int = 42,
 ) -> DecodeStats:
     """Zero-CPU-overhead CUDA-Graph tree speculative decoding for a fixed tree."""
     if tree.size == 1:
@@ -461,6 +500,7 @@ def generate_spec_tree_cg(
     prepare_plan_graphs(target_runner, draft_runner, plan)
 
     device = target_runner.device
+    rng = np.random.default_rng(seed) if temperature > 0.0 else None
     torch.cuda.synchronize()
     t0 = time.perf_counter()
 
@@ -489,7 +529,7 @@ def generate_spec_tree_cg(
             draft_pending.clear()
 
         accepted_nodes, emitted, d_calls, draft_pending = _run_tree_verify_step(
-            target_runner, draft_runner, plan, root_token, prefix_len
+            target_runner, draft_runner, plan, root_token, prefix_len, temperature=temperature, rng=rng
         )
         target_steps += 1
         draft_steps += d_calls
@@ -529,13 +569,16 @@ def generate_adaptive_spec_tree_cg(
     eos_token_id: int | None = None,
     controller: AdaptiveTreeController | None = None,
     record_trace: bool = False,
+    temperature: float = 0.0,
+    seed: int = 42,
 ) -> AdaptiveDecodeResult:
     """Online Adaptive SpecTree: hot-swaps pre-captured CUDA-Graph trees mid-generation."""
     for plan in portfolio.values():
         prepare_plan_graphs(target_runner, draft_runner, plan)
 
-    ctrl = controller if controller is not None else AdaptiveTreeController()
+    ctrl = controller if controller is not None else AdaptiveTreeController(enable_ultra=("ultra" in portfolio))
     device = target_runner.device
+    rng = np.random.default_rng(seed) if temperature > 0.0 else None
 
     torch.cuda.synchronize()
     t0 = time.perf_counter()
@@ -568,7 +611,7 @@ def generate_adaptive_spec_tree_cg(
         active_name = ctrl.active
         plan = portfolio[active_name]
         accepted_nodes, emitted, d_calls, draft_pending = _run_tree_verify_step(
-            target_runner, draft_runner, plan, root_token, prefix_len
+            target_runner, draft_runner, plan, root_token, prefix_len, temperature=temperature, rng=rng
         )
         target_steps += 1
         draft_steps += d_calls

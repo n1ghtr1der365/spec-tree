@@ -1,0 +1,377 @@
+{
+  "smollm2": {
+    "adaptive_4tier": {
+      "per_regime": {
+        "code": [
+          {
+            "tok_per_s": 102.53,
+            "acc_per_step": 5.647,
+            "switches": 9
+          },
+          {
+            "tok_per_s": 59.46,
+            "acc_per_step": 2.595,
+            "switches": 1
+          },
+          {
+            "tok_per_s": 92.46,
+            "acc_per_step": 4.8,
+            "switches": 6
+          },
+          {
+            "tok_per_s": 95.77,
+            "acc_per_step": 5.053,
+            "switches": 12
+          },
+          {
+            "tok_per_s": 87.6,
+            "acc_per_step": 4.571,
+            "switches": 10
+          }
+        ],
+        "math": [
+          {
+            "tok_per_s": 81.7,
+            "acc_per_step": 4.0,
+            "switches": 10
+          },
+          {
+            "tok_per_s": 73.26,
+            "acc_per_step": 3.429,
+            "switches": 8
+          },
+          {
+            "tok_per_s": 75.17,
+            "acc_per_step": 3.692,
+            "switches": 10
+          },
+          {
+            "tok_per_s": 79.89,
+            "acc_per_step": 4.0,
+            "switches": 15
+          },
+          {
+            "tok_per_s": 88.72,
+            "acc_per_step": 4.571,
+            "switches": 10
+          }
+        ],
+        "prose": [
+          {
+            "tok_per_s": 72.97,
+            "acc_per_step": 3.429,
+            "switches": 13
+          },
+          {
+            "tok_per_s": 98.46,
+            "acc_per_step": 5.053,
+            "switches": 4
+          },
+          {
+            "tok_per_s": 72.04,
+            "acc_per_step": 3.2,
+            "switches": 3
+          },
+          {
+            "tok_per_s": 70.79,
+            "acc_per_step": 3.31,
+            "switches": 11
+          },
+          {
+            "tok_per_s": 70.52,
+            "acc_per_step": 3.097,
+            "switches": 1
+          }
+        ],
+        "mixed": [
+          {
+            "tok_per_s": 77.54,
+            "acc_per_step": 4.0,
+            "switches": 16
+          },
+          {
+            "tok_per_s": 85.49,
+            "acc_per_step": 4.364,
+            "switches": 13
+          },
+          {
+            "tok_per_s": 101.82,
+            "acc_per_step": 5.333,
+            "switches": 8
+          },
+          {
+            "tok_per_s": 77.48,
+            "acc_per_step": 3.84,
+            "switches": 12
+          },
+          {
+            "tok_per_s": 70.52,
+            "acc_per_step": 3.2,
+            "switches": 12
+          }
+        ]
+      },
+      "regime_means": {
+        "code": {
+          "mean_tps": 87.56,
+          "mean_acc": 4.533
+        },
+        "math": {
+          "mean_tps": 79.75,
+          "mean_acc": 3.938
+        },
+        "prose": {
+          "mean_tps": 76.96,
+          "mean_acc": 3.618
+        },
+        "mixed": {
+          "mean_tps": 82.57,
+          "mean_acc": 4.147
+        }
+      },
+      "overall": {
+        "mean_tps": 81.71,
+        "ci95": [
+          76.58,
+          86.91
+        ],
+        "mean_acc": 4.059
+      }
+    },
+    "stochastic_t07": {
+      "code": {
+        "cg_ar_tps": 56.12,
+        "stoch_adaptive_tps": 63.38,
+        "stoch_acc": 4.0,
+        "speedup_vs_cg": 1.129
+      },
+      "math": {
+        "cg_ar_tps": 56.85,
+        "stoch_adaptive_tps": 57.65,
+        "stoch_acc": 2.667,
+        "speedup_vs_cg": 1.014
+      },
+      "prose": {
+        "cg_ar_tps": 57.01,
+        "stoch_adaptive_tps": 62.52,
+        "stoch_acc": 2.909,
+        "speedup_vs_cg": 1.097
+      },
+      "mixed": {
+        "cg_ar_tps": 56.14,
+        "stoch_adaptive_tps": 63.94,
+        "stoch_acc": 3.048,
+        "speedup_vs_cg": 1.139
+      }
+    }
+  },
+  "qwen25": {
+    "target_model": "Qwen/Qwen2.5-1.5B",
+    "draft_model": "Qwen/Qwen2.5-0.5B",
+    "peak_vram_gb": 4.016,
+    "per_regime": {
+      "code": {
+        "eager_ar": [
+          {
+            "tok_per_s": 36.31,
+            "acc_per_step": 1.0
+          },
+          {
+            "tok_per_s": 36.09,
+            "acc_per_step": 1.0
+          }
+        ],
+        "cudagraph_ar": [
+          {
+            "tok_per_s": 60.19,
+            "acc_per_step": 1.0
+          },
+          {
+            "tok_per_s": 60.03,
+            "acc_per_step": 1.0
+          }
+        ],
+        "linear_d5": [
+          {
+            "tok_per_s": 82.43,
+            "acc_per_step": 5.333
+          },
+          {
+            "tok_per_s": 86.57,
+            "acc_per_step": 5.647
+          }
+        ],
+        "adaptive_spectree": [
+          {
+            "tok_per_s": 85.37,
+            "acc_per_step": 6.0
+          },
+          {
+            "tok_per_s": 88.4,
+            "acc_per_step": 6.4
+          }
+        ]
+      },
+      "math": {
+        "eager_ar": [
+          {
+            "tok_per_s": 36.17,
+            "acc_per_step": 1.0
+          },
+          {
+            "tok_per_s": 37.62,
+            "acc_per_step": 1.0
+          }
+        ],
+        "cudagraph_ar": [
+          {
+            "tok_per_s": 60.22,
+            "acc_per_step": 1.0
+          },
+          {
+            "tok_per_s": 59.92,
+            "acc_per_step": 1.0
+          }
+        ],
+        "linear_d5": [
+          {
+            "tok_per_s": 77.17,
+            "acc_per_step": 4.8
+          },
+          {
+            "tok_per_s": 78.55,
+            "acc_per_step": 4.8
+          }
+        ],
+        "adaptive_spectree": [
+          {
+            "tok_per_s": 70.07,
+            "acc_per_step": 4.364
+          },
+          {
+            "tok_per_s": 72.72,
+            "acc_per_step": 4.571
+          }
+        ]
+      },
+      "prose": {
+        "eager_ar": [
+          {
+            "tok_per_s": 36.0,
+            "acc_per_step": 1.0
+          },
+          {
+            "tok_per_s": 36.5,
+            "acc_per_step": 1.0
+          }
+        ],
+        "cudagraph_ar": [
+          {
+            "tok_per_s": 60.74,
+            "acc_per_step": 1.0
+          },
+          {
+            "tok_per_s": 60.75,
+            "acc_per_step": 1.0
+          }
+        ],
+        "linear_d5": [
+          {
+            "tok_per_s": 48.93,
+            "acc_per_step": 2.824
+          },
+          {
+            "tok_per_s": 36.21,
+            "acc_per_step": 2.087
+          }
+        ],
+        "adaptive_spectree": [
+          {
+            "tok_per_s": 60.27,
+            "acc_per_step": 2.824
+          },
+          {
+            "tok_per_s": 52.57,
+            "acc_per_step": 2.233
+          }
+        ]
+      },
+      "mixed": {
+        "eager_ar": [
+          {
+            "tok_per_s": 36.56,
+            "acc_per_step": 1.0
+          },
+          {
+            "tok_per_s": 36.25,
+            "acc_per_step": 1.0
+          }
+        ],
+        "cudagraph_ar": [
+          {
+            "tok_per_s": 60.02,
+            "acc_per_step": 1.0
+          },
+          {
+            "tok_per_s": 60.59,
+            "acc_per_step": 1.0
+          }
+        ],
+        "linear_d5": [
+          {
+            "tok_per_s": 83.84,
+            "acc_per_step": 5.333
+          },
+          {
+            "tok_per_s": 71.24,
+            "acc_per_step": 4.364
+          }
+        ],
+        "adaptive_spectree": [
+          {
+            "tok_per_s": 78.21,
+            "acc_per_step": 5.333
+          },
+          {
+            "tok_per_s": 66.92,
+            "acc_per_step": 4.0
+          }
+        ]
+      }
+    },
+    "overall": {
+      "eager_ar": {
+        "mean_tps": 36.44,
+        "ci95": [
+          36.17,
+          36.8
+        ],
+        "mean_acc": 1.0
+      },
+      "cudagraph_ar": {
+        "mean_tps": 60.31,
+        "ci95": [
+          60.1,
+          60.53
+        ],
+        "mean_acc": 1.0
+      },
+      "linear_d5": {
+        "mean_tps": 70.62,
+        "ci95": [
+          57.63,
+          81.06
+        ],
+        "mean_acc": 4.398
+      },
+      "adaptive_spectree": {
+        "mean_tps": 71.82,
+        "ci95": [
+          63.79,
+          79.36
+        ],
+        "mean_acc": 4.466
+      }
+    }
+  }
+}

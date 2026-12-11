@@ -261,18 +261,18 @@ def test_lossless_stochastic_rejection_sampling_distribution() -> None:
 
 
 def test_adaptive_controller_switches_regimes() -> None:
-    """Verify AdaptiveTreeController transitions balanced -> deep (code) -> wide (prose)."""
+    """Verify 4-tier AdaptiveTreeController transitions balanced -> deep -> ultra -> wide."""
     from src.cudagraph_decoder import AdaptiveTreeController
 
-    ctrl = AdaptiveTreeController(alpha=0.35, init_p0=0.75, high_thresh=0.84, low_thresh=0.70)
+    ctrl = AdaptiveTreeController(alpha=0.35, init_p0=0.75, ultra_thresh=0.90, high_thresh=0.82, low_thresh=0.70)
     chain = build_linear_chain(5)
 
-    # Simulate 8 high-confidence steps (all 5 top-1 draft tokens accepted)
+    # Simulate 8 high-confidence steps (all 5 top-1 draft tokens accepted -> climbs to ultra)
     for _ in range(8):
         regime = ctrl.observe_and_select([0, 1, 2, 3, 4, 5], chain)
-    assert regime == "deep"
+    assert regime == "ultra"
 
-    # Simulate 10 uncertain steps (immediate rejection at root)
+    # Simulate 10 uncertain steps (immediate rejection at root -> drops to wide)
     for _ in range(10):
         regime = ctrl.observe_and_select([0], chain)
     assert regime == "wide"
