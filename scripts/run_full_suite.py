@@ -1,4 +1,4 @@
-"""20-Prompt Statistical Benchmark Suite & Live Telemetry Recorder for SpecTree v1.0.
+"""20-Prompt Statistical Benchmark Suite & Live Telemetry Recorder for SpecTree.
 
 Evaluates 7 methods across 20 prompts (5 Code, 5 Math, 5 Prose, 5 Mixed-Regime)
 with 95% bootstrap confidence intervals, plus records a 160-token Mixed-Regime

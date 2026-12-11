@@ -1,12 +1,14 @@
 [project]
 name = "spec-tree"
-version = "0.1.0"
-description = "Hardware-Optimal Tree Speculative Decoding via Exact Tree DP & Simulated Annealing"
+version = "1.1.0"
+description = "Online Adaptive Hardware-Optimal Tree Speculative Decoding via Exact Tree DP & Native CUDA Graphs"
 readme = "README.md"
+authors = [{ name = "n1ghtr1der" }]
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
     "matplotlib>=3.8",
+    "pillow>=10.0",
     "torch>=2.4",
     "transformers>=4.45",
     "accelerate>=0.34",

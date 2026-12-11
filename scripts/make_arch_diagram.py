@@ -26,7 +26,7 @@ def main() -> None:
         (
             3.55, 1.05, 2.75, 2.15, "#8b5cf6",
             "2. Exact Tree DP Solver",
-            "• O(N log N) Max-Heap DP\n  (= Brute-Force to 1e-12)\n• Builds 3-Tree Portfolio:\n  Deep (D=6) | Bal (D=4)\n  Wide (D=3)  [all N=24]",
+            "• O(N log N) Max-Heap DP\n  (= Brute-Force to 1e-12)\n• Builds 4-Tier Portfolio:\n  Ultra (Lin6) | Deep (D=6)\n  Bal (D=4) | Wide (D=3)",
         ),
         (
             6.85, 1.05, 2.75, 2.15, "#10b981",

@@ -1,4 +1,4 @@
-"""Generate all 4 publication-grade dark-theme figures for SpecTree v1.0 (pure CPU)."""
+"""Generate all 5 publication-grade dark-theme figures for SpecTree v1.1 (pure CPU)."""
 
 from __future__ import annotations
 
@@ -131,8 +131,8 @@ def plot_fig2_trees(demo: dict, out_dir: Path) -> None:
     plt.close(fig)
 
 
-def plot_fig3_suite_ci(suite: dict, out_dir: Path) -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 4.8), gridspec_kw={"width_ratios": [1.05, 1.45]})
+def plot_fig3_suite_ci(suite: dict, v11: dict | None, out_dir: Path) -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 4.9), gridspec_kw={"width_ratios": [1.08, 1.42]})
     summary = suite["summary"]
 
     methods = [
@@ -142,18 +142,26 @@ def plot_fig3_suite_ci(suite: dict, out_dir: Path) -> None:
         ("static_deep", "Static Deep DP", "#38bdf8"),
         ("static_wide", "Static Wide DP", "#f472b6"),
         ("linear_d5", "Linear (d=5)", "#f59e0b"),
-        ("adaptive_spectree", "Adaptive SpecTree", "#10b981"),
+        ("adaptive_spectree", "Adaptive v1.0 (3-Tier)", "#34d399"),
     ]
 
     # Left: Overall 20-prompt Mean + 95% Bootstrap CI
-    ys = np.arange(len(methods))
     means = [summary["overall"][k]["mean_tps"] for k, _, _ in methods]
     lo_err = [summary["overall"][k]["mean_tps"] - summary["overall"][k]["ci95"][0] for k, _, _ in methods]
     hi_err = [summary["overall"][k]["ci95"][1] - summary["overall"][k]["mean_tps"] for k, _, _ in methods]
     colors = [c for _, _, c in methods]
     labels = [lbl for _, lbl, _ in methods]
 
-    bars = ax1.barh(ys, means, xerr=[lo_err, hi_err], color=colors, height=0.62, capsize=4, error_kw={"ecolor": "#f8fafc", "lw": 1.3})
+    if v11 is not None:
+        ov = v11["smollm2"]["adaptive_4tier"]["overall"]
+        means.append(ov["mean_tps"])
+        lo_err.append(ov["mean_tps"] - ov["ci95"][0])
+        hi_err.append(ov["ci95"][1] - ov["mean_tps"])
+        colors.append("#10b981")
+        labels.append("Adaptive v1.1 (4-Tier)")
+
+    ys = np.arange(len(labels))
+    ax1.barh(ys, means, xerr=[lo_err, hi_err], color=colors, height=0.62, capsize=4, error_kw={"ecolor": "#f8fafc", "lw": 1.3})
     for y, m, hi in zip(ys, means, hi_err):
         ax1.text(m + hi + 1.2, y, f"{m:.1f}", va="center", fontweight="bold", fontsize=9)
     ax1.set_yticks(ys)
@@ -171,19 +179,23 @@ def plot_fig3_suite_ci(suite: dict, out_dir: Path) -> None:
         ("linear_d5", "Linear (d=5)", "#f59e0b"),
         ("static_deep", "Static Deep", "#38bdf8"),
         ("static_wide", "Static Wide", "#f472b6"),
-        ("adaptive_spectree", "Adaptive SpecTree", "#10b981"),
+        ("adaptive_v1_1", "Adaptive v1.1", "#10b981"),
     ]
     w = 0.155
     for idx, (key, lbl, col) in enumerate(sel):
-        vals = [summary["regimes"][r][key]["mean_tps"] for r in regimes]
+        if key == "adaptive_v1_1" and v11 is not None:
+            vals = [v11["smollm2"]["adaptive_4tier"]["regime_means"][r]["mean_tps"] for r in regimes]
+        else:
+            k_use = "adaptive_spectree" if key == "adaptive_v1_1" else key
+            vals = [summary["regimes"][r][k_use]["mean_tps"] for r in regimes]
         off = (idx - (len(sel) - 1) / 2) * w
         ax2.bar(x + off, vals, width=w * 0.92, label=lbl, color=col)
 
     ax2.set_xticks(x)
     ax2.set_xticklabels(["Code\n(5 prompts)", "Math\n(5 prompts)", "Prose\n(5 prompts)", "Mixed\n(5 prompts)"], fontweight="bold")
     ax2.set_ylabel("Mean Throughput (tokens / sec)")
-    ax2.set_title("Per-Regime Breakdown: Adaptive Wins Without Offline Tuning")
-    ax2.set_ylim(0, 102)
+    ax2.set_title("Per-Regime Breakdown: Adaptive v1.1 Wins Without Offline Tuning")
+    ax2.set_ylim(0, 105)
     ax2.grid(True, axis="y")
     ax2.legend(ncol=3, fontsize=8.2, facecolor="#0f172a", edgecolor="#475569", loc="upper right")
 
@@ -303,15 +315,17 @@ def main() -> None:
     suite = json.loads(Path("results/suite_20prompt.json").read_text(encoding="utf-8"))
     demo = json.loads(Path("results/demo_trace.json").read_text(encoding="utf-8"))
 
+    v11_path = Path("results/v1_1_upgrades.json")
+    v11 = json.loads(v11_path.read_text(encoding="utf-8")) if v11_path.exists() else None
+
     out_dir = Path("figures")
     out_dir.mkdir(parents=True, exist_ok=True)
     plot_fig1_latency(eager, cg, out_dir)
     plot_fig2_trees(demo, out_dir)
-    plot_fig3_suite_ci(suite, out_dir)
+    plot_fig3_suite_ci(suite, v11, out_dir)
     plot_fig4_adaptive_trace(demo, out_dir)
-    v11_path = Path("results/v1_1_upgrades.json")
-    if v11_path.exists():
-        plot_fig5_v1_1(json.loads(v11_path.read_text(encoding="utf-8")), out_dir)
+    if v11 is not None:
+        plot_fig5_v1_1(v11, out_dir)
         print("[plot] Generated all 5 figures in figures/", flush=True)
     else:
         print("[plot] Generated all 4 figures in figures/", flush=True)

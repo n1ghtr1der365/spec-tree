@@ -1,9 +1,9 @@
 """Native PyTorch CUDA-Graph + StaticCache Tree Speculative Decoding Engine.
 
-v1.0 upgrades:
+v1.1 features:
 - Zero-overhead GPU-resident precompiled tree masks (eliminates ~4 ms/step CPU mask build).
-- Online Adaptive SpecTree controller: estimates acceptance rate online via EWMA and
-  hot-swaps between pre-captured CUDA-Graph trees (Deep / Balanced / Wide) in <0.01 ms.
+- 4-tier Online Adaptive SpecTree controller (Ultra Linear d=6 / Deep / Balanced / Wide).
+- Lossless greedy (T=0) and stochastic tree rejection sampling (T>0) on GPU.
 - Records per-step telemetry trace for live animated visualization and analysis.
 """
 
